@@ -5,6 +5,7 @@ service.ask_coach / resolve_engine 은 대체한다 — 실제 CLI·네트워크
 
 from __future__ import annotations
 
+import threading
 import time
 from datetime import date, timedelta
 from pathlib import Path
@@ -170,9 +171,12 @@ class Coach:
                 outcomes.append(o)
                 done(o)
             targets = [e for e in targets if e.name not in self.early]
+            # time.sleep 은 conftest 의 _no_sleep 이 no-op 으로 바꿔 두므로(전역 time 모듈) 쓰면 GIL 을 놓지 않는
+            # 바쁜 루프가 되어 Qt 메인 스레드가 굶는다 → Event.wait 로 실제로 쉰다.
+            tick = threading.Event()
             end = time.time() + 6
             while time.time() < end and not kw["is_cancelled"]():
-                time.sleep(0.02)
+                tick.wait(0.02)
             for e in targets:
                 o = EngineOutcome(e.name, e.label, cancelled=True)
                 outcomes.append(o)
