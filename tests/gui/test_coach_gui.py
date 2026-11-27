@@ -564,6 +564,33 @@ def test_settings_loaded_values_shown(main_window):
     assert sp.ai_threshold.suffix() == " 회" and sp.review_days.suffix() == " 일"
 
 
+def test_settings_number_fields_render_value(qtbot, qapp, valid_config):
+    """숫자 칸은 클릭 전에도 값이 보인다 — NoButtons 를 쓰면 Qt 6.12 + Fusion + 앱 QSS 에서 내부 입력 칸 폭이
+    1px 로 잡혀 값 대신 점만 보였다. 실제 앱처럼 Fusion·QSS 를 먼저 걸고 창을 만든다 (끝나면 되돌림)."""
+    from PySide6.QtWidgets import QLineEdit
+
+    from swea_fetcher.gui.main_window import MainWindow
+    from swea_fetcher.gui.theme import tokens
+
+    old_style, old_qss = qapp.style().name(), qapp.styleSheet()
+    qapp.setStyle("Fusion")
+    qapp.setStyleSheet(tokens.build_qss())
+    try:
+        win = MainWindow(config_dir=valid_config)
+        qtbot.addWidget(win)
+        win.show()
+        win.goto("settings")
+        sp = win.settings_page
+        qtbot.waitUntil(lambda: sp.review_days.isVisible(), timeout=WAIT)
+        for spin in (sp.ai_threshold, sp.review_days):
+            edit = spin.findChild(QLineEdit)
+            assert edit.width() >= spin.width() - 8, "숫자 칸 안쪽 입력 칸 폭이 비정상 (NoButtons 버그 재발?)"
+            assert edit.textMargins().left() > 0  # 글자가 왼쪽 끝에 붙지 않게
+    finally:
+        qapp.setStyleSheet(old_qss)
+        qapp.setStyle(old_style)
+
+
 def test_settings_detect_status(qtbot, main_window, monkeypatch):
     st = service.EngineStatus([EngineInfo("codex", "C:/c/codex.cmd", "codex-cli 0.9.1"), EngineInfo("claude", "", "", False, "없음")], ["OPENAI_API_KEY"])
     monkeypatch.setattr(service, "detect_engines", lambda settings=None: st)

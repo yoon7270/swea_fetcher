@@ -7,7 +7,6 @@ from pathlib import Path
 from PySide6.QtCore import QSettings, Qt, Signal
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
-    QAbstractSpinBox,
     QButtonGroup,
     QCheckBox,
     QRadioButton,
@@ -321,13 +320,16 @@ class SettingsPage(QWidget):
         self.ai_threshold.setRange(*config.AI_WRONG_THRESHOLD_RANGE)
         self.ai_threshold.setSuffix(" 회")
         self.ai_threshold.setFixedWidth(96)
-        self.ai_threshold.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        # 화살표는 QSS(::up-button/::down-button width 0)로 숨긴다. NoButtons 는 Qt 6.12 + Fusion 에서
+        # 내부 입력 칸 폭을 1px 로 계산해 값이 안 보이고 글자 조각만 점처럼 남는다.
         self.review_days = QSpinBox()
         self.review_days.setObjectName("ReviewDaysSpin")
         self.review_days.setRange(*config.REVIEW_DAYS_RANGE)
         self.review_days.setSuffix(" 일")
         self.review_days.setFixedWidth(96)
-        self.review_days.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        for spin in (self.ai_threshold, self.review_days):
+            # QSS padding 은 숫자 칸 안쪽 입력 칸에 먹지 않아 글자가 왼쪽 끝에 붙는다 → 다른 입력 칸과 같은 들여쓰기를 직접 준다.
+            spin.findChild(QLineEdit).setTextMargins(tokens.SPACE * 2 - 4, 0, 0, 0)
         self.ai_consent_reset_btn = Button("AI 전송 동의 초기화")
         self.ai_clear_btn = Button("AI 기록 지우기")  # 아래 "위험 영역" 카드에 놓인다
         set_class(self.ai_clear_btn, "danger")

@@ -424,6 +424,9 @@ QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox {{
 QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover {{ background: {p.hover_fill}; }}
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {{ background: {p.surface}; border: 2px solid {p.primary}; }}
 QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {{ background: {p.bg_subtle}; color: {p.text_disabled}; }}
+/* 숫자 칸 화살표 숨김: 버튼 폭 0. setButtonSymbols(NoButtons) 는 쓰지 않는다 — Qt 6.12 + Fusion + QSS 에서
+   내부 입력 칸 폭을 1px 로 계산해 값이 안 보이고 글자 조각만 점처럼 남는다 (클릭해야 다시 배치됨). */
+QSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {{ width: 0; border: none; }}
 QLineEdit[state="invalid"] {{ border: 2px solid {p.error}; }}
 QLineEdit[class="mono"] {{ font-family: {FONT_MONO}; font-size: {FONT_SIZE_MD}pt; min-height: {CONTROL_H_LG - 4}px; max-height: {CONTROL_H_LG - 4}px; }}
 QLineEdit[class="mono"][size="md"] {{ font-size: {FONT_SIZE}pt; min-height: {CONTROL_H - 4}px; max-height: {CONTROL_H - 4}px; }}
